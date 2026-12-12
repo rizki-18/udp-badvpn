@@ -1,3 +1,40 @@
+# udp-badvpn (fork Rizki18)
+
+Fork dari [ambrop72/badvpn](https://github.com/ambrop72/badvpn), dipakai untuk
+komponen **udpgw** saja (UDP gateway untuk tunnel SSH). Komponen lain di repo
+ini tidak dibangun dan tidak dipakai.
+
+## Compile udpgw saja
+
+    mkdir build && cd build
+    cmake .. -DBUILD_NOTHING_BY_DEFAULT=1 -DBUILD_UDPGW=1
+    make install
+
+Binary terpasang sebagai `badvpn-udpgw` di `/usr/local/bin`.
+
+## Menjalankan
+
+    badvpn-udpgw --listen-addr 127.0.0.1:7300 \
+        --max-clients 1000 \
+        --max-connections-for-client 200 \
+        --client-socket-sndbuf 262144 \
+        --loglevel 1
+
+Argumen yang tersedia dapat dilihat dengan `badvpn-udpgw --help`.
+
+## Perbedaan dari upstream
+
+- Tujuan install udpgw diubah ke `bin` (binary mendarat di `/usr/local/bin`).
+- Bawaan `--max-clients` dinaikkan dari 3 menjadi 1000, supaya program yang
+  dijalankan tanpa argumen tidak menolak klien ke-4.
+- Argumen baru `--client-disconnect-timeout <detik>`: batas diam klien
+  sebelum diputus. Bawaan tetap 20 detik seperti upstream.
+- Syarat minimum CMake dinaikkan ke 3.5 (CMake baru menolak di bawah itu).
+
+Dokumentasi asli BadVPN ada di bawah ini.
+
+---
+
 # BadVPN
 
 ## Introduction

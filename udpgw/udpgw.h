@@ -40,7 +40,7 @@
 #define CONNECTION_UDP_BUFFER_SIZE 1
 
 // maximum number of clients
-#define DEFAULT_MAX_CLIENTS 3
+#define DEFAULT_MAX_CLIENTS 1000
 
 // maximum connections for client
 #define DEFAULT_MAX_CONNECTIONS_FOR_CLIENT 256

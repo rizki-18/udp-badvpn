@@ -135,6 +135,7 @@ struct {
     int max_clients;
     int max_connections_for_client;
     int client_socket_sndbuf;
+    int client_disconnect_timeout;
     int local_udp_num_ports;
     char *local_udp_addr;
     int local_udp_ip6_num_ports;
@@ -364,6 +365,7 @@ void print_help (const char *name)
         "        [--max-clients <number>]\n"
         "        [--max-connections-for-client <number>]\n"
         "        [--client-socket-sndbuf <bytes / 0>]\n"
+        "[--client-disconnect-timeout <seconds>]\n"
         "        [--local-udp-addrs <addr> <num_ports>]\n"
         "        [--local-udp-ip6-addrs <addr> <num_ports>]\n"
         "        [--unique-local-ports]\n"
@@ -399,6 +401,7 @@ int parse_arguments (int argc, char *argv[])
     options.max_clients = DEFAULT_MAX_CLIENTS;
     options.max_connections_for_client = DEFAULT_MAX_CONNECTIONS_FOR_CLIENT;
     options.client_socket_sndbuf = CLIENT_DEFAULT_SOCKET_SEND_BUFFER;
+    options.client_disconnect_timeout = CLIENT_DISCONNECT_TIMEOUT;
     options.local_udp_num_ports = -1;
     options.local_udp_ip6_num_ports = -1;
     options.unique_local_ports = 0;
@@ -536,6 +539,18 @@ int parse_arguments (int argc, char *argv[])
             }
             i++;
         }
+                else if (!strcmp(arg, "--client-disconnect-timeout")) {
+            if (1 >= argc - i) {
+                fprintf(stderr, "%s: requires an argument\n", arg);
+                return 0;
+            }
+            if ((options.client_disconnect_timeout = atoi(argv[i + 1])) <= 0) {
+                fprintf(stderr, "%s: wrong argument\n", arg);
+                return 0;
+            }
+            options.client_disconnect_timeout *= 1000;
+            i++;
+        }
         else if (!strcmp(arg, "--local-udp-addrs")) {
             if (2 >= argc - i) {
                 fprintf(stderr, "%s: requires two arguments\n", arg);
@@ -655,7 +670,7 @@ void listener_handler (BListener *listener)
     BConnection_RecvAsync_Init(&client->con);
     
     // init disconnect timer
-    BTimer_Init(&client->disconnect_timer, CLIENT_DISCONNECT_TIMEOUT, (BTimer_handler)client_disconnect_timer_handler, client);
+    BTimer_Init(&client->disconnect_timer, options.client_disconnect_timeout, (BTimer_handler)client_disconnect_timer_handler, client);
     BReactor_SetTimer(&ss, &client->disconnect_timer);
     
     // init recv interface
